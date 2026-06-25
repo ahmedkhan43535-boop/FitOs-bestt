@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FitOS — India's Free Fitness OS</title>
+<meta name="description" content="FitOS — Free AI-powered fitness app for India. Track calories with 500+ Indian foods, get personalized workout plans, and chat with your AI coach. 100% free.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="animations.css">
+<link rel="stylesheet" href="auth.css">
+</head>
+<body>
+
+<!-- LOADER -->
+<div class="loader" id="loader">
+  <div class="logo-bolt gradient-text"><i class="fa-solid fa-bolt-lightning"></i></div>
+  <div class="logo-word gradient-text">FitOS</div>
+  <div class="loader__bar-track"><div class="loader__bar-fill"></div></div>
+  <p class="loader__tagline">Loading your fitness OS...</p>
+</div>
+
+<!-- AUTH MODAL -->
+<div class="modal-overlay" id="authModal">
+  <div class="auth-modal">
+    <button class="auth-modal__close" id="closeAuthModal"><i class="fa-solid fa-xmark"></i></button>
+    <div class="auth-modal__logo">
+      <span class="logo-bolt gradient-text"><i class="fa-solid fa-bolt-lightning"></i></span>
+      <span class="logo-word gradient-text">FitOS</span>
+    </div>
+    <!-- LOGIN -->
+    <div class="auth-panel" id="panel-login">
+      <h2 class="auth-title">Welcome back</h2>
+      <p class="auth-sub">Sign in to continue your fitness journey</p>
+      <div id="loginError" class="auth-error-box hidden"></div>
+      <form class="auth-form" id="loginForm">
+        <div class="form-group"><label>Email</label><input type="email" id="loginEmail" placeholder="you@example.com" autocomplete="email" required></div>
+        <div class="form-group"><label>Password</label>
+          <div class="input-icon-wrap">
+            <input type="password" id="loginPass" placeholder="Your password" autocomplete="current-password" required>
+            <button type="button" class="icon-btn toggle-pass"><i class="fa-solid fa-eye-slash"></i></button>
+          </div>
+        </div>
+        <div class="form-row-end"><button type="button" class="subtle-link" id="goToForgot">Forgot password?</button></div>
+        <button type="submit" class="btn btn--primary btn--full" id="loginBtn">Sign In</button>
+      </form>
+      <div class="auth-or">or</div>
+      <button class="btn btn--google btn--full" id="googleLoginBtn"><i class="fa-brands fa-google"></i> Continue with Google</button>
+      <p class="auth-switch-text">Don't have an account? <button type="button" class="link-btn" id="goToSignup">Create one free →</button></p>
+    </div>
+    <!-- SIGNUP -->
+    <div class="auth-panel hidden" id="panel-signup">
+      <h2 class="auth-title">Create free account</h2>
+      <p class="auth-sub">Start your transformation today</p>
+      <div id="signupError" class="auth-error-box hidden"></div>
+      <form class="auth-form" id="signupForm">
+        <div class="form-group"><label>Full name</label><input type="text" id="signupName" placeholder="Ahmed Khan" required></div>
+        <div class="form-group"><label>Email</label><input type="email" id="signupEmail" placeholder="you@example.com" autocomplete="email" required></div>
+        <div class="form-group"><label>Password</label>
+          <div class="input-icon-wrap">
+            <input type="password" id="signupPass" placeholder="Min 6 characters" autocomplete="new-password" required>
+            <button type="button" class="icon-btn toggle-pass"><i class="fa-solid fa-eye-slash"></i></button>
+          </div>
+        </div>
+        <button type="submit" class="btn btn--primary btn--full" id="signupBtn">Create Account</button>
+      </form>
+      <div class="auth-or">or</div>
+      <button class="btn btn--google btn--full" id="googleSignupBtn"><i class="fa-brands fa-google"></i> Continue with Google</button>
+      <p class="auth-switch-text">Already have an account? <button type="button" class="link-btn" id="goToLogin">Sign in →</button></p>
+    </div>
+    <!-- FORGOT -->
+    <div class="auth-panel hidden" id="panel-forgot">
+      <h2 class="auth-title">Reset password</h2>
+      <p class="auth-sub">Enter your email to receive a reset link</p>
+      <div id="resetError" class="auth-error-box hidden"></div>
+      <div id="resetSuccess" class="hidden" style="background:rgba(52,211,153,0.1);border:1px solid rgba(52,211,153,0.3);border-radius:var(--r-md);padding:12px;color:var(--accent-green);font-size:0.85rem;text-align:center;margin-bottom:16px"></div>
+      <form class="auth-form" id="forgotForm">
+        <div class="form-group"><label>Email</label><input type="email" id="resetEmail" placeholder="you@example.com" required></div>
+        <button type="submit" class="btn btn--primary btn--full">Send Reset Link</button>
+      </form>
+      <p class="auth-switch-text"><button type="button" class="link-btn" id="goToLoginFromForgot">← Back to login</button></p>
+    </div>
+    <!-- ONBOARDING -->
+    <div class="auth-panel hidden" id="panel-onboarding">
+      <div class="onboard-top">
+        <span class="onboard-step-label" id="obStepLabel">Question 1 of 15</span>
+        <div class="onboard-track"><div class="onboard-fill" id="obFill" style="width:0%"></div></div>
+      </div>
+      <div class="onboard-body" id="obBody"></div>
+      <div class="onboard-nav">
+        <button class="btn btn--ghost btn--sm" id="obBack" style="visibility:hidden">← Back</button>
+        <button class="btn btn--primary" id="obNext">Next →</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- NAVBAR -->
+<nav class="navbar" id="navbar">
+  <div class="container navbar__inner">
+    <a href="index.html" class="navbar__logo">
+      <span class="logo-bolt gradient-text"><i class="fa-solid fa-bolt-lightning"></i></span>
+      <span class="logo-word gradient-text">FitOS</span>
+    </a>
+    <ul class="navbar__links">
+      <li><a href="#features" class="nav-link">Features</a></li>
+      <li><a href="#how-it-works" class="nav-link">How it works</a></li>
+      <li><a href="about.html" class="nav-link">About</a></li>
+    </ul>
+    <div class="navbar__actions" id="authButtons">
+      <button class="btn btn--ghost btn--sm" id="openLoginBtn">Sign In</button>
+      <button class="btn btn--primary btn--sm btn--glow" id="openSignupBtn">Get Started Free</button>
+    </div>
+    <div class="navbar__actions hidden" id="userMenu">
+      <a href="dashboard.html" class="btn btn--ghost btn--sm"><i class="fa-solid fa-gauge"></i> Dashboard</a>
+      <div style="width:36px;height:36px;border-radius:50%;background:var(--gradient-primary);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:0.85rem;cursor:pointer" id="userAvatar">U</div>
+      <button class="btn btn--ghost btn--sm" id="signOutBtn"><i class="fa-solid fa-right-from-bracket"></i></button>
+    </div>
+    <button class="navbar__hamburger" id="hamburgerBtn" aria-label="Menu">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+  <div class="navbar__mobile" id="mobileMenu">
+    <ul>
+      <li><a href="#features">Features</a></li>
+      <li><a href="#how-it-works">How it works</a></li>
+      <li><a href="about.html">About</a></li>
+      <li class="mobile-divider"></li>
+      <li id="mobileAuthLinks"><a href="#" id="mobileLoginBtn">Sign In</a></li>
+      <li><a href="#" id="mobileSignupBtn" style="color:var(--accent-orange);font-weight:700">Get Started Free →</a></li>
+    </ul>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero__bg">
+    <div class="orb orb--orange"></div>
+    <div class="orb orb--purple"></div>
+    <div class="orb orb--blue"></div>
+    <div class="hero__grid-lines"></div>
+  </div>
+  <div class="container hero__container">
+    <div class="hero__text" data-aos="fade-right">
+      <div class="hero__badge"><span class="badge-dot"></span> 100% Free · No credit card needed</div>
+      <h1 class="hero__headline">
+        Your <span class="gradient-text">Complete Fitness OS</span><br>Built for India
+      </h1>
+      <p class="hero__subtext">
+        Track calories with <strong>500+ Indian foods</strong>, get AI-powered workout plans, chat with your <strong>Gemini AI coach</strong>, and stay consistent with 21-day check-ins. All completely free.
+      </p>
+      <div class="hero__buttons">
+        <button class="btn btn--primary btn--xl btn--glow" id="heroSignupBtn">
+          <i class="fa-solid fa-bolt-lightning"></i> Start for Free
+        </button>
+        <button class="btn btn--ghost btn--xl" id="heroLoginBtn">Sign In</button>
+      </div>
+      <div class="hero__trust-row">
+        <div class="trust-chip"><i class="fa-solid fa-check-circle"></i> No ads</div>
+        <div class="trust-chip"><i class="fa-solid fa-check-circle"></i> No subscriptions</div>
+        <div class="trust-chip"><i class="fa-solid fa-check-circle"></i> No hidden fees</div>
+        <div class="trust-chip"><i class="fa-solid fa-check-circle"></i> Indian food database</div>
+      </div>
+    </div>
+    <div class="hero__visual" data-aos="fade-left" data-aos-delay="200">
+      <!-- Floating cards -->
+      <div class="preview-card card--calories">
+        <div class="pcard__header"><i class="fa-solid fa-fire" style="color:var(--accent-orange)"></i> Today's Calories<span class="online-dot"></span></div>
+        <div class="pcard__ring-wrap">
+          <svg class="pcard__ring" viewBox="0 0 120 120"><circle cx="60" cy="60" r="54" fill="none" stroke="rgba(255,255,255,0.05)" stroke-width="10"/><circle cx="60" cy="60" r="54" fill="none" stroke="var(--accent-orange)" stroke-width="10" stroke-linecap="round" stroke-dasharray="339" stroke-dashoffset="102"/></svg>
+          <div class="pcard__ring-label"><strong>1,420</strong><small>of 1,800 kcal</small></div>
+        </div>
+        <div class="pcard__macros">
+          <span class="macro-pill macro--protein">P: 82g</span>
+          <span class="macro-pill macro--carbs">C: 165g</span>
+          <span class="macro-pill macro--fat">F: 42g</span>
+        </div>
+      </div>
+      <div class="preview-card card--ai">
+        <div class="pcard__header"><i class="fa-solid fa-robot" style="color:var(--accent-purple)"></i> FitOS AI<span class="online-dot"></span></div>
+        <div class="pcard__chat">
+          <div class="chat-msg chat-msg--user">How many calories in dal tadka?</div>
+          <div class="chat-msg chat-msg--ai"><span class="ai-label">FitOS AI</span>Dal tadka has ~95 kcal per 100g — great protein source at 6.5g! Pair with 2 rotis for a balanced 400 kcal meal. 💪</div>
+        </div>
+      </div>
+      <div class="preview-card card--streak">
+        <div class="pcard__header"><i class="fa-solid fa-fire-flame-curved" style="color:var(--accent-orange)"></i> Streak</div>
+        <div class="streak-number gradient-text">🔥 14</div>
+        <div class="streak-label">day streak</div>
+        <div class="streak-week">
+          <div class="sd sd--done">M</div><div class="sd sd--done">T</div><div class="sd sd--done">W</div>
+          <div class="sd sd--done">T</div><div class="sd sd--done">F</div><div class="sd sd--today">S</div>
+          <div class="sd">S</div>
+        </div>
+      </div>
+      <div class="preview-card card--workout">
+        <div class="pcard__header"><i class="fa-solid fa-dumbbell" style="color:var(--accent-blue)"></i> Today's Workout</div>
+        <div class="workout-list">
+          <div class="wl-item wl-item--done"><i class="fa-solid fa-check-circle"></i>Push-Up · 3×15<span class="wl-cal">38 kcal</span></div>
+          <div class="wl-item wl-item--active"><i class="fa-solid fa-circle-dot"></i>Pull-Up · 3×8<span class="wl-cal">27 kcal</span></div>
+          <div class="wl-item"><i class="fa-regular fa-circle"></i>Squats · 3×20<span class="wl-cal">48 kcal</span></div>
+          <div class="wl-item"><i class="fa-regular fa-circle"></i>Plank · 3×45s<span class="wl-cal">15 kcal</span></div>
+        </div>
+        <div class="workout-card-footer">⏱ 18:34 elapsed · 128 kcal burned</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section class="features" id="features">
+  <div class="container">
+    <div class="section-header">
+      <span class="section-eyebrow">Everything you need</span>
+      <h2 class="section-title">A complete fitness system — <span class="gradient-text">for free</span></h2>
+      <p class="section-desc">Every feature you'd expect from a premium fitness app, built for the Indian lifestyle.</p>
+    </div>
+    <div class="features-grid">
+      <!-- Large card: Calorie Tracker -->
+      <div class="feat-card feat-card--large" data-aos="fade-up">
+        <div class="feat-card__inner">
+          <div class="feat-icon feat-icon--orange"><i class="fa-solid fa-bowl-food"></i></div>
+          <h3 class="feat-title">Indian Calorie Tracker</h3>
+          <p class="feat-desc">The most comprehensive Indian food database — 500+ items from dal tadka to biryani, from makhana to chole bhature.</p>
+          <ul class="feat-list">
+            <li><i class="fa-solid fa-check"></i>500+ Indian foods with macros</li>
+            <li><i class="fa-solid fa-check"></i>All regional cuisines (Punjabi, South Indian, Gujarati, etc.)</li>
+            <li><i class="fa-solid fa-check"></i>Breakfast, lunch, dinner & snack logging</li>
+            <li><i class="fa-solid fa-check"></i>Custom serving sizes</li>
+            <li><i class="fa-solid fa-check"></i>Daily calorie goal from your TDEE</li>
+          </ul>
+          <a href="calorie-tracker.html" class="feat-cta">Open Tracker <i class="fa-solid fa-arrow-right"></i></a>
+        </div>
+        <div class="feat-card__visual">
+          <div class="food-log-demo">
+            <div style="font-size:0.7rem;font-weight:700;color:var(--text-muted);margin-bottom:8px;text-transform:uppercase">Lunch · 520 kcal</div>
+            <div class="food-entry"><span class="food-emoji">🍛</span><div><span class="food-name">Chicken Biryani</span><span class="food-cals">250g · 487 kcal · P:30g C:60g F:16g</span></div></div>
+            <div class="food-entry"><span class="food-emoji">🥛</span><div><span class="food-name">Curd (Dahi)</span><span class="food-cals">100g · 61 kcal · P:3.5g</span></div></div>
+            <div class="food-entry"><span class="food-emoji">🥗</span><div><span class="food-name">Mixed Salad</span><span class="food-cals">80g · 20 kcal</span></div></div>
+          </div>
+        </div>
+      </div>
+      <!-- AI Chatbot -->
+      <div class="feat-card" data-aos="fade-up" data-aos-delay="100">
+        <div class="feat-icon feat-icon--purple"><i class="fa-solid fa-robot"></i></div>
+        <h3 class="feat-title">Gemini AI Coach</h3>
+        <p class="feat-desc">Your personal AI fitness coach available 24/7. Ask anything about food, workouts, or health in plain language.</p>
+        <div class="feat-tags">
+          <span class="feat-tag">Calorie queries</span>
+          <span class="feat-tag">Meal planning</span>
+          <span class="feat-tag">Exercise form</span>
+          <span class="feat-tag">Motivation</span>
+        </div>
+        <a href="chatbot.html" class="feat-cta">Chat Now <i class="fa-solid fa-arrow-right"></i></a>
+      </div>
+      <!-- Workout Tracker -->
+      <div class="feat-card" data-aos="fade-up" data-aos-delay="150">
+        <div class="feat-icon feat-icon--blue"><i class="fa-solid fa-dumbbell"></i></div>
+        <h3 class="feat-title">Workout Tracker</h3>
+        <p class="feat-desc">Log sets, reps, and weight. Track progressive overload over time. Works for home, gym, and outdoor workouts.</p>
+        <div class="feat-tags">
+          <span class="feat-tag">100+ exercises</span>
+          <span class="feat-tag">Sets & reps</span>
+          <span class="feat-tag">Calories burned</span>
+          <span class="feat-tag">Rest timer</span>
+        </div>
+        <a href="workout.html" class="feat-cta">Start Workout <i class="fa-solid fa-arrow-right"></i></a>
+      </div>
+      <!-- Personalized Plan -->
+      <div class="feat-card" data-aos="fade-up" data-aos-delay="200">
+        <div class="feat-icon feat-icon--green"><i class="fa-solid fa-clipboard-list"></i></div>
+        <h3 class="feat-title">Personalized Plan</h3>
+        <p class="feat-desc">Answer 15 questions and get a complete workout + meal plan tailored to your goals, diet, and equipment.</p>
+        <div class="feat-tags">
+          <span class="feat-tag">15-question onboarding</span>
+          <span class="feat-tag">Diet-aware meals</span>
+          <span class="feat-tag">Equipment-based workouts</span>
+        </div>
+        <a href="plan.html" class="feat-cta">View My Plan <i class="fa-solid fa-arrow-right"></i></a>
+      </div>
+      <!-- Progressive Overload -->
+      <div class="feat-card" data-aos="fade-up" data-aos-delay="100">
+        <div class="feat-icon feat-icon--red"><i class="fa-solid fa-arrow-trend-up"></i></div>
+        <h3 class="feat-title">Progressive Overload</h3>
+        <p class="feat-desc">Automatically tracks your strength progress and recommends when to increase weight or reps for maximum gains.</p>
+        <div class="feat-tags">
+          <span class="feat-tag">Auto-recommendations</span>
+          <span class="feat-tag">Progress graphs</span>
+          <span class="feat-tag">Personal records</span>
+        </div>
+      </div>
+      <!-- 21-Day Check-in -->
+      <div class="feat-card" data-aos="fade-up" data-aos-delay="150">
+        <div class="feat-icon feat-icon--yellow"><i class="fa-solid fa-calendar-check"></i></div>
+        <h3 class="feat-title">21-Day Check-ins</h3>
+        <p class="feat-desc">Stay accountable with structured weekly check-ins. Track mood, energy, weight, and sleep to optimize your progress.</p>
+        <div class="feat-tags">
+          <span class="feat-tag">21-day program</span>
+          <span class="feat-tag">Mood tracking</span>
+          <span class="feat-tag">Streak counter</span>
+        </div>
+        <a href="progress-check.html" class="feat-cta">Check In <i class="fa-solid fa-arrow-right"></i></a>
+      </div>
+      <!-- Injury alternatives -->
+      <div class="feat-card" data-aos="fade-up" data-aos-delay="200">
+        <div class="feat-icon feat-icon--teal"><i class="fa-solid fa-heart-pulse"></i></div>
+        <h3 class="feat-title">Injury-Smart Workouts</h3>
+        <p class="feat-desc">Tell us your injuries during setup and we'll automatically suggest safe alternative exercises that don't aggravate them.</p>
+        <div class="feat-tags">
+          <span class="feat-tag">Knee safe</span>
+          <span class="feat-tag">Back safe</span>
+          <span class="feat-tag">Auto-alternatives</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section class="how-it-works" id="how-it-works">
+  <div class="container">
+    <div class="section-header">
+      <span class="section-eyebrow">Get started in minutes</span>
+      <h2 class="section-title">Simple as <span class="gradient-text">1, 2, 3</span></h2>
+    </div>
+    <div class="steps-container">
+      <div class="step" data-aos="fade-up">
+        <div class="step__num">01</div>
+        <div class="step__icon-wrap"><i class="fa-solid fa-user-plus"></i></div>
+        <div class="step__body">
+          <h3>Create free account</h3>
+          <p>Sign up with email or Google. Takes 30 seconds. No credit card needed — ever.</p>
+        </div>
+      </div>
+      <div class="step-arrow"><i class="fa-solid fa-chevron-right"></i></div>
+      <div class="step" data-aos="fade-up" data-aos-delay="150">
+        <div class="step__num">02</div>
+        <div class="step__icon-wrap"><i class="fa-solid fa-clipboard-question"></i></div>
+        <div class="step__body">
+          <h3>Answer 15 questions</h3>
+          <p>Tell us your goals, diet, fitness level, injuries, and equipment. We build your personal plan.</p>
+        </div>
+      </div>
+      <div class="step-arrow"><i class="fa-solid fa-chevron-right"></i></div>
+      <div class="step" data-aos="fade-up" data-aos-delay="300">
+        <div class="step__num">03</div>
+        <div class="step__icon-wrap"><i class="fa-solid fa-rocket"></i></div>
+        <div class="step__body">
+          <h3>Start transforming</h3>
+          <p>Track food, log workouts, chat with your AI coach, and check in every 3-7 days to stay on track.</p>
+        </div>
+      </div>
+    </div>
+    <div class="hiw-cta">
+      <button class="btn btn--primary btn--xl btn--glow" id="heroSignupBtn2">
+        <i class="fa-solid fa-bolt-lightning"></i> Get Started — It's Free
+      </button>
+    </div>
+  </div>
+</section>
+
+<!-- COMPARE -->
+<section class="compare" style="padding:var(--space-3xl) 0">
+  <div class="container">
+    <div class="section-header">
+      <span class="section-eyebrow">Why FitOS</span>
+      <h2 class="section-title"><span class="gradient-text">Everything</span> premium apps charge for</h2>
+    </div>
+    <div class="compare-wrap">
+      <div class="compare-scroll">
+        <table class="compare-table">
+          <thead><tr>
+            <th class="col-feature">Feature</th>
+            <th class="col-fitos"><span class="th-fitos"><i class="fa-solid fa-bolt-lightning"></i> FitOS <span class="th-free-badge">FREE</span></span></th>
+            <th>Premium Apps</th>
+          </tr></thead>
+          <tbody>
+            <tr><td>Indian food database</td><td class="cell-yes col-fitos">✅ 500+ Indian foods</td><td class="cell-no">❌ Mostly Western</td></tr>
+            <tr><td>AI fitness coach</td><td class="cell-yes col-fitos">✅ Gemini 2.0</td><td class="cell-no">❌ Paywalled</td></tr>
+            <tr><td>Personalized workout plans</td><td class="cell-yes col-fitos">✅ Fully personalized</td><td class="cell-partial">⚠️ Generic</td></tr>
+            <tr><td>Progressive overload tracking</td><td class="cell-yes col-fitos">✅ Automatic</td><td class="cell-no">❌ Premium only</td></tr>
+            <tr><td>21-day accountability program</td><td class="cell-yes col-fitos">✅ Built-in</td><td class="cell-no">❌ Not available</td></tr>
+            <tr><td>Injury-aware exercise alternatives</td><td class="cell-yes col-fitos">✅ Smart suggestions</td><td class="cell-no">❌ Premium only</td></tr>
+            <tr><td>Calorie & macro tracking</td><td class="cell-yes col-fitos">✅ Full macros</td><td class="cell-yes">✅ Basic</td></tr>
+            <tr class="row-highlight"><td>Price</td><td class="col-fitos" style="color:var(--accent-green);font-weight:700">₹0 forever</td><td style="color:var(--accent-red);font-weight:700">₹799–1499/month</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section class="testimonials">
+  <div class="container">
+    <div class="section-header">
+      <span class="section-eyebrow">Real results</span>
+      <h2 class="section-title">People love <span class="gradient-text">FitOS</span></h2>
+    </div>
+    <div class="testi-grid">
+      <div class="testi-card" data-aos="fade-up"><div class="testi-stars">★★★★★</div><p class="testi-quote">"Finally an Indian fitness app! I can log my dal, roti, and chole bhature instead of searching for 'chickpea soup' 😂. Tracked 3kg loss in 6 weeks."</p><div class="testi-author"><div class="testi-avatar testi-avatar--rk">RK</div><div class="testi-info"><strong>Rahul Kumar</strong><span>Delhi · Lost 8kg</span></div></div></div>
+      <div class="testi-card" data-aos="fade-up" data-aos-delay="100"><div class="testi-stars">★★★★★</div><p class="testi-quote">"The AI coach is incredible. I asked about my injury and it gave me perfect alternative exercises. No other free app does this. Absolutely love it!"</p><div class="testi-author"><div class="testi-avatar testi-avatar--ps">PS</div><div class="testi-info"><strong>Priya Sharma</strong><span>Mumbai · Gained muscle</span></div></div></div>
+      <div class="testi-card" data-aos="fade-up" data-aos-delay="200"><div class="testi-stars">★★★★★</div><p class="testi-quote">"Used MyFitnessPal for years but the Indian food database was useless. FitOS has everything from idli to biryani. Switched permanently."</p><div class="testi-author"><div class="testi-avatar testi-avatar--av">AV</div><div class="testi-info"><strong>Arjun Venkat</strong><span>Bangalore · Bulking</span></div></div></div>
+      <div class="testi-card" data-aos="fade-up" data-aos-delay="300"><div class="testi-stars">★★★★★</div><p class="testi-quote">"21-day check-ins kept me accountable when nothing else worked. Hit my first 21-day streak and finally feel like fitness is a habit, not a chore."</p><div class="testi-author"><div class="testi-avatar testi-avatar--sm">SM</div><div class="testi-info"><strong>Sneha Mehta</strong><span>Ahmedabad · 21-day streak</span></div></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- FINAL CTA -->
+<section class="final-cta">
+  <div class="container">
+    <div class="final-cta__card">
+      <div class="final-cta__glow"></div>
+      <span class="section-eyebrow">Start today</span>
+      <h2>Your transformation starts <span class="gradient-text">right now</span></h2>
+      <p>Join thousands of Indians who are already using FitOS to build their best body. 100% free, always.</p>
+      <button class="btn btn--primary btn--xl btn--glow" id="heroSignupBtn3">
+        <i class="fa-solid fa-bolt-lightning"></i> Create Free Account
+      </button>
+      <p class="final-cta__note">No credit card · No subscription · No tricks</p>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer class="footer">
+  <div class="container">
+    <div class="footer__grid">
+      <div class="footer__brand">
+        <div class="footer__logo">
+          <span class="logo-bolt gradient-text"><i class="fa-solid fa-bolt-lightning"></i></span>
+          <span class="logo-word gradient-text">FitOS</span>
+        </div>
+        <p>India's free fitness OS. Track calories, crush workouts, and chat with your AI coach — all for ₹0.</p>
+        <a href="mailto:ahmedkhann235235@gmail.com" class="footer__email"><i class="fa-solid fa-envelope"></i> ahmedkhann235235@gmail.com</a>
+      </div>
+      <div class="footer__col">
+        <h4>App</h4>
+        <ul>
+          <li><a href="dashboard.html">Dashboard</a></li>
+          <li><a href="calorie-tracker.html">Calorie Tracker</a></li>
+          <li><a href="workout.html">Workout Tracker</a></li>
+          <li><a href="chatbot.html">AI Coach</a></li>
+          <li><a href="plan.html">My Plan</a></li>
+          <li><a href="progress-check.html">21-Day Check-In</a></li>
+        </ul>
+      </div>
+      <div class="footer__col">
+        <h4>Info</h4>
+        <ul>
+          <li><a href="about.html">About</a></li>
+          <li><a href="mailto:ahmedkhann235235@gmail.com">Support</a></li>
+          <li><a href="mailto:ahmedkhann235235@gmail.com">Contact</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer__bottom">
+      <p>Built with ❤️ for India by <strong>Ahmed Khan</strong></p>
+      <p class="footer__legal">FitOS is 100% free and always will be. No ads, no subscriptions, no hidden costs.</p>
+    </div>
+  </div>
+</footer>
+
+<div class="toast-container" id="toastContainer"></div>
+
+<script type="module">
+import { initNavbarScroll, initHamburger, initScrollReveal, showToast } from './utils.js';
+import { initAuth, setupAuthListeners } from './auth.js';
+import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.15.0/firebase-auth.js";
+import { auth } from './firebase-config.js';
+
+window.addEventListener('DOMContentLoaded', () => {
+  // Hide loader
+  setTimeout(() => document.getElementById('loader')?.classList.add('hidden'), 1200);
+  initNavbarScroll();
+  initHamburger();
+  setupAuthListeners();
+  initScrollReveal();
+
+  // Extra CTA buttons
+  ['heroSignupBtn2','heroSignupBtn3'].forEach(id => {
+    document.getElementById(id)?.addEventListener('click', () => window.openAuthModal('signup'));
+  });
+  document.getElementById('mobileLoginBtn')?.addEventListener('click', (e) => { e.preventDefault(); window.openAuthModal('login'); });
+  document.getElementById('mobileSignupBtn')?.addEventListener('click', (e) => { e.preventDefault(); window.openAuthModal('signup'); });
+
+  // Check auth state — redirect if logged in
+  onAuthStateChanged(auth, user => {
+    if (user) {
+      document.getElementById('authButtons')?.classList.add('hidden');
+      document.getElementById('userMenu')?.classList.remove('hidden');
+      const av = document.getElementById('userAvatar');
+      if (av) av.textContent = (user.displayName || user.email || 'U')[0].toUpperCase();
+    }
+  });
+});
+</script>
+</body>
+</html>
